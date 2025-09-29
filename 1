@@ -1,0 +1,95 @@
+import json
+
+FILE_NAME = "tasks.json"
+
+def load_tasks():
+    try:
+        with open(FILE_NAME, "r") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return []
+
+def save_tasks(tasks):
+    with open(FILE_NAME, "w") as f:
+        json.dump(tasks, f, indent=4)
+
+def add_task(tasks):
+    task = input("Enter new task: ").strip()
+    if task:
+        tasks.append({"task": task, "done": False})
+        print(f"✅ Task added: {task}")
+    else:
+        print("❌ Task cannot be empty.")
+
+def view_tasks(tasks):
+    if not tasks:
+        print("📭 No tasks found.")
+        return
+
+    print("\n📝 Your Tasks:")
+    for i, t in enumerate(tasks, 1):
+        status = "✔️" if t["done"] else "❌"
+        print(f"{i}. [{status}] {t['task']}")
+
+def mark_done(tasks):
+    view_tasks(tasks)
+    if not tasks:
+        return
+
+    try:
+        num = int(input("Enter task number to mark as done: "))
+        if 1 <= num <= len(tasks):
+            tasks[num-1]["done"] = True
+            print(f"✅ Marked task #{num} as done.")
+        else:
+            print("❌ Invalid task number.")
+    except ValueError:
+        print("❌ Please enter a valid number.")
+
+def delete_task(tasks):
+    view_tasks(tasks)
+    if not tasks:
+        return
+
+    try:
+        num = int(input("Enter task number to delete: "))
+        if 1 <= num <= len(tasks):
+            removed = tasks.pop(num-1)
+            print(f"🗑 Deleted task: {removed['task']}")
+        else:
+            print("❌ Invalid task number.")
+    except ValueError:
+        print("❌ Please enter a valid number.")
+
+def main():
+    tasks = load_tasks()
+
+    while True:
+        print("\n=== TaskMaster – To-Do List Manager ===")
+        print("1 - Add task")
+        print("2 - View tasks")
+        print("3 - Mark task as done")
+        print("4 - Delete task")
+        print("5 - Exit")
+
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            add_task(tasks)
+            save_tasks(tasks)
+        elif choice == "2":
+            view_tasks(tasks)
+        elif choice == "3":
+            mark_done(tasks)
+            save_tasks(tasks)
+        elif choice == "4":
+            delete_task(tasks)
+            save_tasks(tasks)
+        elif choice == "5":
+            print("📝 Keep organized! Goodbye!")
+            break
+        else:
+            print("❌ Invalid option. Try again.")
+
+if __name__ == "__main__":
+    main()
